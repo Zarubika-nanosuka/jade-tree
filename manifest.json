@@ -1,7 +1,8 @@
 {
   "name": "Jade Tree — Нефритовое дерево",
   "short_name": "Jade Tree",
-  "start_url": "./index.html",
+  "description": "Личный лесной штаб: аудит расходов, траты и список дел",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0d1410",
@@ -11,9 +12,15 @@
   "icons": [
     {
       "src": "icon.svg",
-      "sizes": "any",
+      "sizes": "192x192 512x512",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
