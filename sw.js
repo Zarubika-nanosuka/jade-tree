@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jade-tree-v1';
+const CACHE_NAME = 'jade-tree-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {
