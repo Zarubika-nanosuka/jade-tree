@@ -4,28 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Jade Tree</title>
-  <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0d1410"><script>window.addEventListener('load',function(){if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){})}})</script>
   <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<meta name="theme-color" content="#0d1410">
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-</script>
-  <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
-<meta name="theme-color" content="#0d1410">
-<script>
-  window.addEventListener('load', () => {
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="theme-color" content="#0d1410">
+  <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
-  });
-</script>
+  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -56,7 +45,6 @@
       padding-bottom: 88px;
     }
 
-    /* Слой пользовательского фонового фото */
     #bg-photo {
       position: fixed;
       inset: 0;
@@ -73,9 +61,7 @@
       inset: 0;
       background: linear-gradient(180deg, rgba(10,17,13,0.58) 0%, rgba(10,17,13,0.74) 55%, rgba(10,17,13,0.86) 100%);
     }
-    body.has-custom-bg #bg-photo {
-      display: block;
-    }
+    body.has-custom-bg #bg-photo { display: block; }
 
     header {
       padding: 14px 16px 10px;
@@ -179,7 +165,6 @@
       gap: 8px;
     }
 
-    /* Раздел аудита */
     .section-card { padding: 0; }
     .section-header {
       display: flex;
@@ -308,7 +293,6 @@
       margin-bottom: 8px;
     }
 
-    /* Вкладка Траты */
     .month-bar {
       display: flex;
       align-items: center;
@@ -492,7 +476,6 @@
       padding: 16px 8px;
     }
 
-    /* Вкладка Дела */
     .todo-actions {
       display: flex;
       gap: 8px;
@@ -671,14 +654,13 @@
       <button class="bg-btn" onclick="document.getElementById('bg-file-input').click()">🪴 Выбрать фон</button>
       <button class="bg-btn" id="bg-reset-btn" style="display:none;" onclick="resetBg()">↺ Лесной градиент</button>
       <button class="bg-btn" onclick="exportData()">📤 Бэкап</button>
-<button class="bg-btn" onclick="document.getElementById('import-file-input').click()">📥 Восстановить</button>
+      <button class="bg-btn" onclick="document.getElementById('import-file-input').click()">📥 Восстановить</button>
     </div>
     <input type="file" id="bg-file-input" accept="image/*" style="display:none" onchange="handleBgFile(event)">
     <input type="file" id="import-file-input" accept=".json,application/json" style="display:none" onchange="handleImportFile(event)">
   </header>
 
   <main>
-    <!-- Вкладка 1: Аудит -->
     <section id="tab-audit" class="tab-content active">
       <div class="card total-card">
         <div class="label">Общий прогноз на месяц</div>
@@ -694,7 +676,6 @@
       </div>
     </section>
 
-    <!-- Вкладка 2: Траты -->
     <section id="tab-expenses" class="tab-content">
       <div class="month-bar">
         <button class="month-nav" onclick="changeMonth(-1)">◀</button>
@@ -750,7 +731,6 @@
       <div id="expense-ledger"></div>
     </section>
 
-    <!-- Вкладка 3: Дела -->
     <section id="tab-todo" class="tab-content">
       <div class="card">
         <div class="card-title">
@@ -804,7 +784,6 @@
   </nav>
 
   <script>
-    // ---------- Общие утилиты ----------
     function escapeHtml(str) {
       return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     }
@@ -831,9 +810,7 @@
       const day = String(d.getDate()).padStart(2, '0');
       return y + '-' + m + '-' + day;
     }
-    function getCurrentMonthKey() {
-      return getTodayStr().slice(0, 7);
-    }
+    function getCurrentMonthKey() { return getTodayStr().slice(0, 7); }
     const MONTH_NAMES = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
     function formatMonthKey(key) {
       const parts = key.split('-');
@@ -848,9 +825,7 @@
       return parts[2] + '.' + parts[1];
     }
 
-    // ---------- Пользовательский фон ----------
     const BG_KEY = 'jade_tree_bg_v1';
-
     function applyBg(dataUrl) {
       const bgEl = document.getElementById('bg-photo');
       const resetBtn = document.getElementById('bg-reset-btn');
@@ -864,49 +839,34 @@
         if (resetBtn) resetBtn.style.display = 'none';
       }
     }
-
     function loadBg() {
       const saved = localStorage.getItem(BG_KEY);
       if (saved) applyBg(saved);
     }
-
     function handleBgFile(event) {
       const file = event.target.files && event.target.files[0];
       event.target.value = '';
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
           try {
             const canvas = document.createElement('canvas');
-            let w = img.width;
-            let h = img.height;
+            let w = img.width, h = img.height;
             const maxSide = 1080;
-            if (w > h && w > maxSide) {
-              h = Math.round(h * (maxSide / w));
-              w = maxSide;
-            } else if (h >= w && h > maxSide) {
-              w = Math.round(w * (maxSide / h));
-              h = maxSide;
-            }
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-
+            if (w > h && w > maxSide) { h = Math.round(h * (maxSide / w)); w = maxSide; }
+            else if (h >= w && h > maxSide) { w = Math.round(w * (maxSide / h)); h = maxSide; }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
             let dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-            try {
-              localStorage.setItem(BG_KEY, dataUrl);
-            } catch (quotaErr) {
-              // Если фото всё ещё великовато — сожмём сильнее
+            try { localStorage.setItem(BG_KEY, dataUrl); }
+            catch (quotaErr) {
               const small = document.createElement('canvas');
               const scale = 720 / Math.max(img.width, img.height);
               small.width = Math.round(img.width * scale);
               small.height = Math.round(img.height * scale);
-              const sctx = small.getContext('2d');
-              sctx.drawImage(img, 0, 0, small.width, small.height);
+              small.getContext('2d').drawImage(img, 0, 0, small.width, small.height);
               dataUrl = small.toDataURL('image/jpeg', 0.6);
               localStorage.setItem(BG_KEY, dataUrl);
             }
@@ -915,63 +875,58 @@
             alert('Не удалось обработать фото. Попробуйте выбрать другое изображение.');
           }
         };
-        img.onerror = function() {
-          alert('Не удалось открыть выбранный файл как изображение.');
-        };
+        img.onerror = function() { alert('Не удалось открыть выбранный файл как изображение.'); };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
-
     function resetBg() {
       localStorage.removeItem(BG_KEY);
       applyBg(null);
     }
 
-    // ---------- Переключение вкладок ----------
     const BACKUP_KEYS = ['forest_audit_v1', 'forest_finance_v1', 'forest_todo_v1', 'jade_tree_bg_v1', 'test_count'];
-
-function exportData() {
-  const payload = { app: 'Jade Tree', exportedAt: new Date().toISOString(), data: {} };
-  BACKUP_KEYS.forEach(k => {
-    const val = localStorage.getItem(k);
-    if (val !== null) payload.data[k] = val;
-  });
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'jade-tree-backup-' + getTodayStr() + '.json';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-  alert('Бэкап сохранён в папку «Загрузки»');
-}
-
-function handleImportFile(event) {
-  const file = event.target.files && event.target.files[0];
-  event.target.value = '';
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const parsed = JSON.parse(e.target.result);
-      const data = parsed && parsed.data ? parsed.data : parsed;
-      let count = 0;
+    function exportData() {
+      const payload = { app: 'Jade Tree', exportedAt: new Date().toISOString(), data: {} };
       BACKUP_KEYS.forEach(k => {
-        if (typeof data[k] === 'string') { localStorage.setItem(k, data[k]); count++; }
-        else if (data[k] !== undefined) { localStorage.setItem(k, JSON.stringify(data[k])); count++; }
+        const val = localStorage.getItem(k);
+        if (val !== null) payload.data[k] = val;
       });
-      if (count === 0) throw new Error('empty');
-      alert('Данные восстановлены. Сейчас страница обновится.');
-      location.reload();
-    } catch (err) {
-      alert('Не удалось прочитать файл бэкапа.');
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'jade-tree-backup-' + getTodayStr() + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      alert('Бэкап сохранён в папку «Загрузки»');
     }
-  };
-  reader.readAsText(file);
-}
+    function handleImportFile(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const data = parsed && parsed.data ? parsed.data : parsed;
+          let count = 0;
+          BACKUP_KEYS.forEach(k => {
+            if (typeof data[k] === 'string') { localStorage.setItem(k, data[k]); count++; }
+            else if (data[k] !== undefined) { localStorage.setItem(k, JSON.stringify(data[k])); count++; }
+          });
+          if (count === 0) throw new Error('empty');
+          alert('Данные восстановлены. Сейчас страница обновится.');
+          location.reload();
+        } catch (err) {
+          alert('Не удалось прочитать файл бэкапа.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
     function switchTab(name, btn) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-' + name).classList.add('active');
@@ -981,37 +936,25 @@ function handleImportFile(event) {
       if (name === 'todo') renderTodo();
     }
 
-    // =========================================================
-    //  ВКЛАДКА 1: АУДИТ
-    // =========================================================
     const AUDIT_KEY = 'forest_audit_v1';
     const DEFAULT_AUDIT = [
-      {
-        id: 's1', name: 'Квартплата', collapsed: false,
-        items: [
-          { id: 'i1', name: 'Свет', amount: 1600 },
-          { id: 'i2', name: 'Водоканал', amount: 1900 },
-          { id: 'i3', name: 'Отопление', amount: 3900 },
-          { id: 'i4', name: 'Газ', amount: 300 },
-          { id: 'i5', name: 'ТСН', amount: 2900 }
-        ]
-      },
-      {
-        id: 's2', name: 'Связь', collapsed: false,
-        items: [
-          { id: 'i6', name: 'Интернет', amount: 1000 },
-          { id: 'i7', name: 'Миранда телефония я', amount: 550 },
-          { id: 'i8', name: 'Миранда телефония муж', amount: 550 }
-        ]
-      },
-      {
-        id: 's3', name: 'Кот', collapsed: false,
-        items: [
-          { id: 'i9', name: 'Сухой корм', amount: 1200 },
-          { id: 'i10', name: 'Влажный корм', amount: 3000 },
-          { id: 'i11', name: 'Наполнитель', amount: 500 }
-        ]
-      },
+      { id: 's1', name: 'Квартплата', collapsed: false, items: [
+        { id: 'i1', name: 'Свет', amount: 1600 },
+        { id: 'i2', name: 'Водоканал', amount: 1900 },
+        { id: 'i3', name: 'Отопление', amount: 3900 },
+        { id: 'i4', name: 'Газ', amount: 300 },
+        { id: 'i5', name: 'ТСН', amount: 2900 }
+      ]},
+      { id: 's2', name: 'Связь', collapsed: false, items: [
+        { id: 'i6', name: 'Интернет', amount: 1000 },
+        { id: 'i7', name: 'Миранда телефония я', amount: 550 },
+        { id: 'i8', name: 'Миранда телефония муж', amount: 550 }
+      ]},
+      { id: 's3', name: 'Кот', collapsed: false, items: [
+        { id: 'i9', name: 'Сухой корм', amount: 1200 },
+        { id: 'i10', name: 'Влажный корм', amount: 3000 },
+        { id: 'i11', name: 'Наполнитель', amount: 500 }
+      ]},
       { id: 's4', name: 'Здоровье / аптека', collapsed: true, items: [] },
       { id: 's5', name: 'Бытовая химия', collapsed: true, items: [] },
       { id: 's6', name: 'Гигиена / косметика', collapsed: true, items: [] },
@@ -1028,15 +971,10 @@ function handleImportFile(event) {
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_AUDIT));
     }
-    function saveAudit() {
-      localStorage.setItem(AUDIT_KEY, JSON.stringify(auditData));
-    }
-    function calcSectionSum(sec) {
-      return sec.items.reduce((sum, it) => sum + (Number(it.amount) || 0), 0);
-    }
-    function calcGrandTotal() {
-      return auditData.reduce((sum, sec) => sum + calcSectionSum(sec), 0);
-    }
+    function saveAudit() { localStorage.setItem(AUDIT_KEY, JSON.stringify(auditData)); }
+    function calcSectionSum(sec) { return sec.items.reduce((sum, it) => sum + (Number(it.amount) || 0), 0); }
+    function calcGrandTotal() { return auditData.reduce((sum, sec) => sum + calcSectionSum(sec), 0); }
+
     function renderAudit() {
       const container = document.getElementById('audit-list');
       container.innerHTML = '';
@@ -1081,9 +1019,7 @@ function handleImportFile(event) {
         </div>
       `;
     }
-    function updateGrandTotalUI() {
-      document.getElementById('grand-total').textContent = formatRub(calcGrandTotal());
-    }
+    function updateGrandTotalUI() { document.getElementById('grand-total').textContent = formatRub(calcGrandTotal()); }
     function updateSectionSumUI(secId) {
       const sec = auditData.find(s => s.id === secId);
       if (!sec) return;
@@ -1124,11 +1060,7 @@ function handleImportFile(event) {
       if (!name) { nameInput.focus(); return; }
       const sec = auditData.find(s => s.id === secId);
       if (!sec) return;
-      sec.items.push({
-        id: 'i_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-        name: name,
-        amount: amount
-      });
+      sec.items.push({ id: 'i_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name, amount });
       sec.collapsed = false;
       saveAudit();
       renderAudit();
@@ -1144,12 +1076,7 @@ function handleImportFile(event) {
       const input = document.getElementById('new-section-name');
       const name = input.value.trim();
       if (!name) { input.focus(); return; }
-      auditData.push({
-        id: 's_' + Date.now(),
-        name: name,
-        collapsed: false,
-        items: []
-      });
+      auditData.push({ id: 's_' + Date.now(), name, collapsed: false, items: [] });
       input.value = '';
       saveAudit();
       renderAudit();
@@ -1163,9 +1090,6 @@ function handleImportFile(event) {
       renderAudit();
     }
 
-    // =========================================================
-    //  ВКЛАДКА 2: ТРАТЫ
-    // =========================================================
     const FINANCE_KEY = 'forest_finance_v1';
     let financeData = loadFinance();
     let selectedMonth = getCurrentMonthKey();
@@ -1177,9 +1101,7 @@ function handleImportFile(event) {
       } catch (e) {}
       return {};
     }
-    function saveFinance() {
-      localStorage.setItem(FINANCE_KEY, JSON.stringify(financeData));
-    }
+    function saveFinance() { localStorage.setItem(FINANCE_KEY, JSON.stringify(financeData)); }
     function getMonthData(monthKey) {
       if (!financeData[monthKey]) {
         financeData[monthKey] = {
@@ -1232,9 +1154,7 @@ function handleImportFile(event) {
       const currentSelected = catSelect.value;
       const categories = auditData.map(s => s.name);
       if (categories.length === 0) categories.push('Продукты питания', 'Кот', 'Другое');
-      catSelect.innerHTML = categories.map(c =>
-        `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`
-      ).join('');
+      catSelect.innerHTML = categories.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
       if (categories.includes(currentSelected)) catSelect.value = currentSelected;
 
       const dateInput = document.getElementById('exp-date');
@@ -1317,10 +1237,7 @@ function handleImportFile(event) {
     }
     function deleteIncomeSlot(monthKey, incId) {
       const m = getMonthData(monthKey);
-      if (m.incomes.length <= 1) {
-        alert('Хотя бы одно поле дохода должно остаться.');
-        return;
-      }
+      if (m.incomes.length <= 1) { alert('Хотя бы одно поле дохода должно остаться.'); return; }
       m.incomes = m.incomes.filter(i => i.id !== incId);
       saveFinance();
       renderExpenses();
@@ -1346,10 +1263,7 @@ function handleImportFile(event) {
       const m = getMonthData(expMonthKey);
       m.expenses.push({
         id: 'exp_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-        date: date,
-        category: category,
-        comment: comment,
-        amount: amount,
+        date, category, comment, amount,
         createdAt: Date.now()
       });
       saveFinance();
@@ -1366,12 +1280,8 @@ function handleImportFile(event) {
       renderExpenses();
     }
 
-    // =========================================================
-    //  ВКЛАДКА 3: ДЕЛА (To-Do + покупки)
-    // =========================================================
     const TODO_KEY = 'forest_todo_v1';
     let todoData = loadTodo();
-
     function loadTodo() {
       try {
         const raw = localStorage.getItem(TODO_KEY);
@@ -1384,9 +1294,7 @@ function handleImportFile(event) {
       } catch (e) {}
       return { tasks: [], shopping: [] };
     }
-    function saveTodo() {
-      localStorage.setItem(TODO_KEY, JSON.stringify(todoData));
-    }
+    function saveTodo() { localStorage.setItem(TODO_KEY, JSON.stringify(todoData)); }
 
     function renderTodo() {
       const tasks = [...todoData.tasks].sort((a, b) => {
@@ -1447,9 +1355,7 @@ function handleImportFile(event) {
       }
 
       const todoDateInput = document.getElementById('todo-date');
-      if (todoDateInput && !todoDateInput.value) {
-        todoDateInput.value = today;
-      }
+      if (todoDateInput && !todoDateInput.value) todoDateInput.value = today;
     }
 
     function addTask() {
@@ -1461,16 +1367,12 @@ function handleImportFile(event) {
 
       todoData.tasks.push({
         id: 't_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-        title: title,
-        date: date,
-        done: false,
-        createdAt: Date.now()
+        title, date, done: false, createdAt: Date.now()
       });
       titleInput.value = '';
       saveTodo();
       renderTodo();
     }
-
     function toggleTask(taskId) {
       const t = todoData.tasks.find(x => x.id === taskId);
       if (!t) return;
@@ -1478,7 +1380,6 @@ function handleImportFile(event) {
       saveTodo();
       renderTodo();
     }
-
     function updateTaskDate(taskId, newDate) {
       const t = todoData.tasks.find(x => x.id === taskId);
       if (!t) return;
@@ -1486,13 +1387,11 @@ function handleImportFile(event) {
       saveTodo();
       renderTodo();
     }
-
     function deleteTask(taskId) {
       todoData.tasks = todoData.tasks.filter(x => x.id !== taskId);
       saveTodo();
       renderTodo();
     }
-
     function shiftUnfinishedTasks() {
       const tomorrow = getTomorrowStr();
       const today = getTodayStr();
@@ -1505,11 +1404,8 @@ function handleImportFile(event) {
       });
       saveTodo();
       renderTodo();
-      if (moved === 0) {
-        alert('Нет невыполненных задач на сегодня или с прошедшей датой.');
-      } else {
-        alert('Перенесено на завтра: ' + moved + ' задач(и).');
-      }
+      if (moved === 0) alert('Нет невыполненных задач на сегодня или с прошедшей датой.');
+      else alert('Перенесено на завтра: ' + moved + ' задач(и).');
     }
 
     function addShopItem() {
@@ -1521,17 +1417,13 @@ function handleImportFile(event) {
 
       todoData.shopping.push({
         id: 'sh_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-        title: title,
-        amount: amount,
-        done: false,
-        createdAt: Date.now()
+        title, amount, done: false, createdAt: Date.now()
       });
       titleInput.value = '';
       amountInput.value = '';
       saveTodo();
       renderTodo();
     }
-
     function toggleShopItem(shopId) {
       const s = todoData.shopping.find(x => x.id === shopId);
       if (!s) return;
@@ -1539,20 +1431,17 @@ function handleImportFile(event) {
       saveTodo();
       renderTodo();
     }
-
     function updateShopAmount(shopId, val) {
       const s = todoData.shopping.find(x => x.id === shopId);
       if (!s) return;
       s.amount = Number(val) || 0;
       saveTodo();
     }
-
     function deleteShopItem(shopId) {
       todoData.shopping = todoData.shopping.filter(x => x.id !== shopId);
       saveTodo();
       renderTodo();
     }
-
     function pushShopToExpenses(shopId) {
       const s = todoData.shopping.find(x => x.id === shopId);
       if (!s) return;
@@ -1569,7 +1458,7 @@ function handleImportFile(event) {
         date: today,
         category: 'Доп. траты (праздники, хотелки)',
         comment: 'Покупка: ' + s.title,
-        amount: amount,
+        amount,
         createdAt: Date.now()
       });
       s.done = true;
@@ -1579,7 +1468,6 @@ function handleImportFile(event) {
       alert('Записано в траты за ' + formatShortDate(today) + ': ' + s.title + ' — ' + formatRub(amount));
     }
 
-    // ---------- Старт ----------
     loadBg();
     renderAudit();
     renderExpenses();
